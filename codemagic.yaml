@@ -27,3 +27,25 @@ workflows:
           unzip -tq Runner.app.zip
     artifacts:
       - build/ios/iphonesimulator/Runner.app.zip
+
+  android-simulator:
+    name: Android Debug (Appetize)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      flutter: '3.44.9'
+      xcode: '26.3'
+      java: 17
+    scripts:
+      - name: Build debug APK
+        script: |
+          set -euo pipefail
+          # Gradle evaluates the release configuration even for debug builds.
+          # The debug variant uses its own signing configuration.
+          if [ ! -f android/key.properties ]; then
+            printf '%s\n' 'storeFile=unused-in-debug.jks' > android/key.properties
+          fi
+          flutter pub get --enforce-lockfile
+          flutter build apk --debug --no-pub
+    artifacts:
+      - build/app/outputs/flutter-apk/app-debug.apk
