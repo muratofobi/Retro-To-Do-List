@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
@@ -25,6 +26,13 @@ class MainWrapper extends StatefulWidget {
 }
 
 class _MainWrapperState extends State<MainWrapper> {
+  static const _reviewTaskId = '1';
+  static const _googlePlayReviewTitle = "Bizi Google Play'de değerlendir";
+  static const _appStoreReviewTitle = "Bizi App Store'da Değerlendir";
+
+  static bool get _usesAppStore =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
   int _selectedIndex = 0;
   late String _currentUserName;
   late String _currentUserAvatar;
@@ -39,8 +47,8 @@ class _MainWrapperState extends State<MainWrapper> {
 
   List<TaskItem> globalTasks = [
     TaskItem(
-      id: '1',
-      title: "Bizi Google Play'de değerlendir",
+      id: _reviewTaskId,
+      title: _usesAppStore ? _appStoreReviewTitle : _googlePlayReviewTitle,
       date: DateTime.now(),
     ),
     TaskItem(
@@ -104,14 +112,20 @@ class _MainWrapperState extends State<MainWrapper> {
     final prefs = await SharedPreferences.getInstance();
     final String? tasksJson = prefs.getString('global_tasks');
 
-    if (tasksJson != null) {
-      final List<dynamic> decodedTasks = json.decode(tasksJson);
-      setState(() {
-        globalTasks = decodedTasks
-            .map((item) => TaskItem.fromJson(item))
-            .toList();
-      });
+    if (tasksJson == null || !mounted) return;
+
+    final List<dynamic> decodedTasks = json.decode(tasksJson);
+    final tasks = decodedTasks.map((item) => TaskItem.fromJson(item)).toList();
+
+    if (_usesAppStore) {
+      for (final task in tasks) {
+        if (task.id == _reviewTaskId && task.title == _googlePlayReviewTitle) {
+          task.title = _appStoreReviewTitle;
+        }
+      }
     }
+
+    setState(() => globalTasks = tasks);
   }
 
   Future<void> _saveTasks() async {

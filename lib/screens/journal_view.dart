@@ -26,7 +26,7 @@ class _JournalViewState extends State<JournalView> {
   ];
 
   Map<String, Map<String, dynamic>> _dailyDatabase = {};
-  int _selectedMood = 1;
+  int? _selectedMood;
   final TextEditingController _journalController = TextEditingController();
 
   Map<String, bool> _currentHabitStatus = {};
@@ -86,8 +86,9 @@ class _JournalViewState extends State<JournalView> {
       _previouslySavedJournalXp = newJournalXp;
     }
 
+    final mood = _selectedMood;
     _dailyDatabase[key] = {
-      'mood': _selectedMood,
+      if (mood != null) 'mood': mood,
       'journal': _journalController.text,
       'habitStatus': Map<String, bool>.from(_currentHabitStatus),
       'savedJournalXp': _previouslySavedJournalXp,
@@ -104,7 +105,7 @@ class _JournalViewState extends State<JournalView> {
     if (_dailyDatabase.containsKey(key)) {
       var data = _dailyDatabase[key]!;
       setState(() {
-        _selectedMood = data['mood'] ?? 2;
+        _selectedMood = data['mood'] as int?;
         _journalController.text = data['journal'] ?? "";
         // JSON'dan gelen map'i tekrar uygun tipe çeviriyoruz
         _currentHabitStatus = Map<String, bool>.from(data['habitStatus'] ?? {});
@@ -112,7 +113,7 @@ class _JournalViewState extends State<JournalView> {
       });
     } else {
       setState(() {
-        _selectedMood = 2; // Varsayılan mod
+        _selectedMood = null;
         _journalController.text = "";
         _currentHabitStatus = {};
         _previouslySavedJournalXp = 0;
