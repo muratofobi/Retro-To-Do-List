@@ -21,7 +21,7 @@ workflows:
         script: |
           set -euo pipefail
           cd build/ios/iphonesimulator
-          xcrun lipo -verify_arch arm64 Runner.app/Runner
+          xcrun lipo Runner.app/Runner -verify_arch arm64
           xcrun vtool -arch arm64 -show-build Runner.app/Runner | grep -w IOSSIMULATOR
           ditto -c -k --keepParent Runner.app Runner.app.zip
           unzip -tq Runner.app.zip
