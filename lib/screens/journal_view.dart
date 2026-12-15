@@ -264,11 +264,15 @@ class _JournalViewState extends State<JournalView> {
           const SizedBox(height: 12),
 
           RetroCard(
+            width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              overflowAlignment: OverflowBarAlignment.start,
+              overflowSpacing: 8,
               children: [
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(
                       Icons.calendar_month,
@@ -276,13 +280,15 @@ class _JournalViewState extends State<JournalView> {
                       size: 24,
                     ),
                     const SizedBox(width: 12),
-                    Text(
-                      "${_selectedDate.day.toString().padLeft(2, '0')} / ${_selectedDate.month.toString().padLeft(2, '0')} / ${_selectedDate.year}",
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 2.0,
+                    Flexible(
+                      child: Text(
+                        "${_selectedDate.day.toString().padLeft(2, '0')} / ${_selectedDate.month.toString().padLeft(2, '0')} / ${_selectedDate.year}",
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 2.0,
+                        ),
                       ),
                     ),
                   ],
@@ -320,16 +326,20 @@ class _JournalViewState extends State<JournalView> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    _buildMoodIcon(1, "😊", "Mutlu"),
-                    _buildMoodIcon(2, "💻", "Odaklı"),
-                    _buildMoodIcon(3, "⚡", "Enerjik"),
-                    _buildMoodIcon(4, "☕", "Sakin"),
-                    _buildMoodIcon(5, "🌙", "Yorgun"),
-                    _buildMoodIcon(6, "☹️", "Üzgün"),
-                  ],
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceAround,
+                    runSpacing: 8,
+                    children: [
+                      _buildMoodIcon(1, "😊", "Mutlu"),
+                      _buildMoodIcon(2, "💻", "Odaklı"),
+                      _buildMoodIcon(3, "⚡", "Enerjik"),
+                      _buildMoodIcon(4, "☕", "Sakin"),
+                      _buildMoodIcon(5, "🌙", "Yorgun"),
+                      _buildMoodIcon(6, "☹️", "Üzgün"),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -344,12 +354,14 @@ class _JournalViewState extends State<JournalView> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      "Günlük Rutinler",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
+                    const Flexible(
+                      child: Text(
+                        "Günlük Rutinler",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                     Row(

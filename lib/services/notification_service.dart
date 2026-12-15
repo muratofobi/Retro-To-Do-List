@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
@@ -24,9 +25,9 @@ class NotificationService {
     // ==========================================
     const DarwinInitializationSettings initializationSettingsIOS =
         DarwinInitializationSettings(
-          requestAlertPermission: true,
-          requestBadgePermission: true,
-          requestSoundPermission: true,
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
         );
 
     const InitializationSettings initializationSettings =
@@ -90,21 +91,36 @@ class NotificationService {
     );
 
     // DÜZELTME 1: tz.UTC yerine yerel saate (tz.local) döndük.
-    await flutterLocalNotificationsPlugin.zonedSchedule(
-      0, // Bildirim ID'si
-      'Süre Doldu!',
-      'Odaklanma seansın başarıyla tamamlandı.',
-      tz.TZDateTime.now(tz.local).add(Duration(seconds: durationInSeconds)),
-      notificationDetails,
-      // DÜZELTME 2: inexact yerine exact moduna geri döndük (saniye saniyesine çalması için).
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
+    await _runTimerNotificationOperation(
+      () => flutterLocalNotificationsPlugin.zonedSchedule(
+        0, // Bildirim ID'si
+        'Süre Doldu!',
+        'Odaklanma seansın başarıyla tamamlandı.',
+        tz.TZDateTime.now(tz.local).add(Duration(seconds: durationInSeconds)),
+        notificationDetails,
+        // DÜZELTME 2: inexact yerine exact moduna geri döndük (saniye saniyesine çalması için).
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+      ),
     );
   }
 
   // Timer iptal edilirse veya durdurulursa alarmı silme
   Future<void> cancelNotification() async {
-    await flutterLocalNotificationsPlugin.cancel(0);
+    await _runTimerNotificationOperation(
+      () => flutterLocalNotificationsPlugin.cancel(0),
+    );
+  }
+
+  Future<void> _runTimerNotificationOperation(
+    Future<void> Function() operation,
+  ) async {
+    try {
+      await operation();
+    } catch (error) {
+      if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) rethrow;
+      debugPrint('Zamanlayıcı bildirimi başarısız: $error');
+    }
   }
 }

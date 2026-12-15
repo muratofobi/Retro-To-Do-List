@@ -1,0 +1,29 @@
+workflows:
+  ios-simulator:
+    name: iOS Simulator (Appetize)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      flutter: '3.44.9'
+      xcode: '26.3'
+    scripts:
+      - name: Resolve Flutter dependencies
+        script: flutter pub get --enforce-lockfile
+      - name: Analyze Flutter app
+        script: flutter analyze --no-pub --no-fatal-infos
+      - name: Build debug app for the iOS simulator
+        script: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          xcodebuild -version
+          flutter build ios --simulator --debug --no-codesign
+      - name: Verify and package Runner.app
+        script: |
+          set -euo pipefail
+          cd build/ios/iphonesimulator
+          xcrun lipo -verify_arch arm64 Runner.app/Runner
+          xcrun vtool -arch arm64 -show-build Runner.app/Runner | grep -w IOSSIMULATOR
+          ditto -c -k --keepParent Runner.app Runner.app.zip
+          unzip -tq Runner.app.zip
+    artifacts:
+      - build/ios/iphonesimulator/Runner.app.zip

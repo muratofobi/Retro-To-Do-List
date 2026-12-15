@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,8 +29,13 @@ class LoFiToDoApp extends StatelessWidget {
     }
 
     final notificationService = NotificationService();
-    await notificationService.init();
-    await notificationService.requestPermissions();
+    try {
+      await notificationService.init();
+      await notificationService.requestPermissions();
+    } catch (error) {
+      if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) rethrow;
+      debugPrint('Bildirim kurulumu başarısız: $error');
+    }
 
     return {
       'name': savedName,
