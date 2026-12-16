@@ -27,3 +27,58 @@ workflows:
           unzip -tq Runner.app.zip
     artifacts:
       - build/ios/iphonesimulator/Runner.app.zip
+
+  ios-testflight:
+    name: iOS TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: codemagic_app_store_connect
+    environment:
+      flutter: '3.44.9'
+      xcode: '26.3'
+      groups:
+        - app_store_settings
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.mcosoft.retroyapilacaklar
+    scripts:
+      - name: Resolve Flutter dependencies
+        script: flutter pub get --enforce-lockfile
+      - name: Analyze Flutter app
+        script: flutter analyze --no-pub --no-fatal-infos
+      - name: Run Flutter tests
+        script: flutter test --no-pub
+      - name: Configure code signing
+        script: xcode-project use-profiles
+      - name: Build signed IPA
+        script: |
+          set -euo pipefail
+          : "${APP_STORE_APPLE_ID:?Set APP_STORE_APPLE_ID in the app_store_settings group}"
+          test "$(uname -m)" = arm64
+          xcodebuild -version
+          latest_testflight=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" --platform IOS --all-versions)
+          latest_store=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID" --platform IOS --all-versions)
+          build_number=10
+          for latest in "$latest_testflight" "$latest_store"; do
+            if [[ -n "$latest" ]]; then
+              if [[ ! "$latest" =~ ^[0-9]+$ ]]; then
+                echo "Apple returned a non-integer build number: $latest" >&2
+                exit 1
+              fi
+              if (( 10#$latest >= build_number )); then
+                build_number=$((10#$latest + 1))
+              fi
+            fi
+          done
+          flutter build ipa --release --no-pub \
+            --build-number="$build_number" \
+            --export-options-plist="$HOME/export_options.plist"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
+        submit_to_app_store: false
