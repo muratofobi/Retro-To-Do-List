@@ -31,6 +31,15 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+/android/build/
+/ios/build/
+/linux/flutter/ephemeral/
+/macos/Flutter/ephemeral/
+/windows/flutter/ephemeral/
+android/key.properties
+android/local.properties
+android/.gradle/
+android/build/reports/
 /coverage/
 
 # Symbolication related
