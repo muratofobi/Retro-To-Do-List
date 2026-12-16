@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/default_content.dart';
 import '../models/task_item.dart';
 import '../widgets/retro_card.dart';
 
@@ -22,9 +25,10 @@ class _TasksViewState extends State<TasksView> {
   bool _isCompletedExpanded = false;
 
   void _showTaskDialog({TaskItem? existingTask}) {
-    TextEditingController titleController = TextEditingController(
-      text: existingTask?.title ?? "",
-    );
+    final originalTitle = existingTask == null
+        ? ''
+        : localizedTaskTitle(existingTask, AppLocalizations.of(context));
+    final titleController = TextEditingController(text: originalTitle);
     DateTime selectedDate = existingTask?.date ?? DateTime.now();
 
     showModalBottomSheet(
@@ -35,6 +39,7 @@ class _TasksViewState extends State<TasksView> {
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setModalState) {
+            final l10n = AppLocalizations.of(context);
             return Padding(
               padding: EdgeInsets.only(
                 bottom: MediaQuery.viewInsetsOf(context).bottom,
@@ -49,9 +54,7 @@ class _TasksViewState extends State<TasksView> {
                   ),
                   children: [
                     Text(
-                      existingTask == null
-                          ? "Yeni Görev Ekle"
-                          : "Görevi Düzenle",
+                      existingTask == null ? l10n.addTask : l10n.editTask,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 18,
@@ -62,8 +65,8 @@ class _TasksViewState extends State<TasksView> {
                     TextField(
                       controller: titleController,
                       style: const TextStyle(color: Colors.white),
-                      decoration: const InputDecoration(
-                        labelText: "Görev Başlığı",
+                      decoration: InputDecoration(
+                        labelText: l10n.taskTitle,
                         labelStyle: TextStyle(color: Colors.white54),
                         enabledBorder: UnderlineInputBorder(
                           borderSide: BorderSide(color: Color(0xFF535882)),
@@ -79,7 +82,11 @@ class _TasksViewState extends State<TasksView> {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
-                          "Tarih: ${selectedDate.day}/${selectedDate.month}/${selectedDate.year}",
+                          l10n.taskDate(
+                            DateFormat.yMd(
+                              l10n.localeName,
+                            ).format(selectedDate),
+                          ),
                           style: const TextStyle(color: Colors.white70),
                         ),
                         TextButton(
@@ -94,9 +101,9 @@ class _TasksViewState extends State<TasksView> {
                               setModalState(() => selectedDate = picked);
                             }
                           },
-                          child: const Text(
-                            "Tarih Seç",
-                            style: TextStyle(color: Color(0xFFE5A96A)),
+                          child: Text(
+                            l10n.selectDate,
+                            style: const TextStyle(color: Color(0xFFE5A96A)),
                           ),
                         ),
                       ],
@@ -120,7 +127,14 @@ class _TasksViewState extends State<TasksView> {
                                 ),
                               );
                             } else {
-                              existingTask.title = titleController.text;
+                              if (titleController.text != originalTitle) {
+                                existingTask.title = titleController.text;
+                                if (defaultTaskTitles.containsKey(
+                                  existingTask.id,
+                                )) {
+                                  existingTask.hasCustomTitle = true;
+                                }
+                              }
                               existingTask.date = selectedDate;
                             }
                             widget.tasks.sort(
@@ -132,7 +146,7 @@ class _TasksViewState extends State<TasksView> {
                         }
                       },
                       child: Text(
-                        existingTask == null ? "Oluştur" : "Kaydet",
+                        existingTask == null ? l10n.create : l10n.save,
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -160,6 +174,7 @@ class _TasksViewState extends State<TasksView> {
   }
 
   Widget _buildTaskCard(TaskItem task) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
       child: RetroCard(
@@ -182,7 +197,7 @@ class _TasksViewState extends State<TasksView> {
             ),
           ),
           title: Text(
-            task.title,
+            localizedTaskTitle(task, l10n),
             style: TextStyle(
               color: task.isCompleted ? Colors.lightGreen : Colors.white,
               fontWeight: FontWeight.bold,
@@ -190,7 +205,7 @@ class _TasksViewState extends State<TasksView> {
             ),
           ),
           subtitle: Text(
-            "${task.date.day}/${task.date.month}/${task.date.year}",
+            DateFormat.yMd(l10n.localeName).format(task.date),
             style: const TextStyle(color: Colors.white54, fontSize: 12),
           ),
           trailing: Row(
@@ -217,6 +232,7 @@ class _TasksViewState extends State<TasksView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final uncompletedTasks = widget.tasks.where((t) => !t.isCompleted).toList();
     final completedTasks = widget.tasks.where((t) => t.isCompleted).toList();
 
@@ -227,10 +243,10 @@ class _TasksViewState extends State<TasksView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Flexible(
+              Flexible(
                 child: Text(
-                  "Tüm Görevler",
-                  style: TextStyle(
+                  l10n.allTasks,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
@@ -255,12 +271,12 @@ class _TasksViewState extends State<TasksView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (uncompletedTasks.isEmpty && completedTasks.isEmpty)
-                    const Center(
+                    Center(
                       child: Padding(
-                        padding: EdgeInsets.all(20.0),
+                        padding: const EdgeInsets.all(20.0),
                         child: Text(
-                          "Henüz bir görev eklemedin.",
-                          style: TextStyle(color: Colors.white54),
+                          l10n.noTasks,
+                          style: const TextStyle(color: Colors.white54),
                         ),
                       ),
                     ),
@@ -294,34 +310,42 @@ class _TasksViewState extends State<TasksView> {
                           border: Border.all(
                             color: _isCompletedExpanded
                                 ? const Color(0xFFE5A96A).withValues(alpha: 0.7)
-                                : const Color(0xFF535882).withValues(alpha: 0.5),
+                                : const Color(
+                                    0xFF535882,
+                                  ).withValues(alpha: 0.5),
                             width: 1.5,
                           ),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.task_alt,
-                                  color: _isCompletedExpanded
-                                      ? const Color(0xFFE5A96A)
-                                      : Colors.white70,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 12),
-                                Text(
-                                  "Tamamlananlar (${completedTasks.length})",
-                                  style: TextStyle(
+                            Flexible(
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.task_alt,
                                     color: _isCompletedExpanded
                                         ? const Color(0xFFE5A96A)
-                                        : Colors.white,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.bold,
+                                        : Colors.white70,
+                                    size: 20,
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(width: 12),
+                                  Flexible(
+                                    child: Text(
+                                      l10n.completedTasks(
+                                        completedTasks.length,
+                                      ),
+                                      style: TextStyle(
+                                        color: _isCompletedExpanded
+                                            ? const Color(0xFFE5A96A)
+                                            : Colors.white,
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                             Icon(
                               _isCompletedExpanded

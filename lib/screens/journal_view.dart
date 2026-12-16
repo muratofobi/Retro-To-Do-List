@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/default_content.dart';
 import 'package:shared_preferences/shared_preferences.dart'; // YENİ: Eklendi
 import 'dart:convert'; // YENİ: JSON için eklendi
 import '../widgets/retro_card.dart';
@@ -18,14 +21,11 @@ class _JournalViewState extends State<JournalView> {
   bool _isEditMode = false;
 
   List<Map<String, dynamic>> _globalHabits = [
-    {"id": "1", "title": "Hedeflerim Doğrultusunda çalıştım"},
-    {"id": "2", "title": "Beslenme düzenime uydum"},
-    {"id": "3", "title": "2+ Litre su içttim"},
-    {"id": "4", "title": "Günlük yazdım"},
-    {"id": "5", "title": "Spor yaptım"},
+    for (final entry in defaultHabitTitles.entries)
+      {'id': entry.key, 'title': entry.value},
   ];
 
-  Map<String, Map<String, dynamic>> _dailyDatabase = {};
+  final Map<String, Map<String, dynamic>> _dailyDatabase = {};
   int _selectedMood = 1;
   final TextEditingController _journalController = TextEditingController();
 
@@ -159,21 +159,22 @@ class _JournalViewState extends State<JournalView> {
     showDialog(
       context: context,
       builder: (context) {
+        final l10n = AppLocalizations.of(context);
         return AlertDialog(
           backgroundColor: const Color(0xFF282A45),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
             side: const BorderSide(color: Color(0xFFE5A96A), width: 1.5),
           ),
-          title: const Text(
-            "Yeni Rutin Ekle",
-            style: TextStyle(color: Colors.white, fontSize: 16),
+          title: Text(
+            l10n.addHabit,
+            style: const TextStyle(color: Colors.white, fontSize: 16),
           ),
           content: TextField(
             controller: titleController,
             style: const TextStyle(color: Colors.white),
-            decoration: const InputDecoration(
-              hintText: "Örn: Kitap okundu",
+            decoration: InputDecoration(
+              hintText: l10n.habitHint,
               hintStyle: TextStyle(color: Colors.white38),
               enabledBorder: UnderlineInputBorder(
                 borderSide: BorderSide(color: Color(0xFF535882)),
@@ -186,9 +187,9 @@ class _JournalViewState extends State<JournalView> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text(
-                "İptal",
-                style: TextStyle(color: Colors.white54),
+              child: Text(
+                l10n.cancel,
+                style: const TextStyle(color: Colors.white54),
               ),
             ),
             ElevatedButton(
@@ -208,9 +209,9 @@ class _JournalViewState extends State<JournalView> {
                   Navigator.pop(context);
                 }
               },
-              child: const Text(
-                "Ekle",
-                style: TextStyle(fontWeight: FontWeight.bold),
+              child: Text(
+                l10n.add,
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
           ],
@@ -221,6 +222,7 @@ class _JournalViewState extends State<JournalView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     bool isToday = _getDateKey(_selectedDate) == _getDateKey(DateTime.now());
 
     return SingleChildScrollView(
@@ -232,9 +234,9 @@ class _JournalViewState extends State<JournalView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                "Günlük",
-                style: TextStyle(
+              Text(
+                l10n.journal,
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
@@ -254,9 +256,12 @@ class _JournalViewState extends State<JournalView> {
                     size: 16,
                     color: Color(0xFFE5A96A),
                   ),
-                  label: const Text(
-                    "Bugüne Dön",
-                    style: TextStyle(color: Color(0xFFE5A96A), fontSize: 12),
+                  label: Text(
+                    l10n.backToToday,
+                    style: const TextStyle(
+                      color: Color(0xFFE5A96A),
+                      fontSize: 12,
+                    ),
                   ),
                 ),
             ],
@@ -282,7 +287,7 @@ class _JournalViewState extends State<JournalView> {
                     const SizedBox(width: 12),
                     Flexible(
                       child: Text(
-                        "${_selectedDate.day.toString().padLeft(2, '0')} / ${_selectedDate.month.toString().padLeft(2, '0')} / ${_selectedDate.year}",
+                        DateFormat.yMd(l10n.localeName).format(_selectedDate),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 18,
@@ -302,9 +307,9 @@ class _JournalViewState extends State<JournalView> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  child: const Text(
-                    "Tarih Seç",
-                    style: TextStyle(color: Color(0xFFE5A96A)),
+                  child: Text(
+                    l10n.selectDate,
+                    style: const TextStyle(color: Color(0xFFE5A96A)),
                   ),
                 ),
               ],
@@ -317,9 +322,9 @@ class _JournalViewState extends State<JournalView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  "Bugün Nasıl Hissediyorsun?",
-                  style: TextStyle(
+                Text(
+                  l10n.moodQuestion,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -332,12 +337,12 @@ class _JournalViewState extends State<JournalView> {
                     alignment: WrapAlignment.spaceAround,
                     runSpacing: 8,
                     children: [
-                      _buildMoodIcon(1, "😊", "Mutlu"),
-                      _buildMoodIcon(2, "💻", "Odaklı"),
-                      _buildMoodIcon(3, "⚡", "Enerjik"),
-                      _buildMoodIcon(4, "☕", "Sakin"),
-                      _buildMoodIcon(5, "🌙", "Yorgun"),
-                      _buildMoodIcon(6, "☹️", "Üzgün"),
+                      _buildMoodIcon(1, "😊", l10n.happy),
+                      _buildMoodIcon(2, "💻", l10n.focused),
+                      _buildMoodIcon(3, "⚡", l10n.energetic),
+                      _buildMoodIcon(4, "☕", l10n.calm),
+                      _buildMoodIcon(5, "🌙", l10n.tired),
+                      _buildMoodIcon(6, "☹️", l10n.sad),
                     ],
                   ),
                 ),
@@ -354,10 +359,10 @@ class _JournalViewState extends State<JournalView> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Flexible(
+                    Flexible(
                       child: Text(
-                        "Günlük Rutinler",
-                        style: TextStyle(
+                        l10n.dailyHabits,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
@@ -439,7 +444,7 @@ class _JournalViewState extends State<JournalView> {
                         },
                       ),
                       title: Text(
-                        habit["title"],
+                        localizedHabitTitle(habitId, habit["title"], l10n),
                         style: TextStyle(
                           color: isChecked ? Colors.lightGreen : Colors.white,
                           fontSize: 13,
@@ -533,9 +538,9 @@ class _JournalViewState extends State<JournalView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  "Günlük Notlar & Düşünceler",
-                  style: TextStyle(
+                Text(
+                  l10n.journalNotes,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -562,8 +567,8 @@ class _JournalViewState extends State<JournalView> {
                     keyboardType: TextInputType.multiline,
                     textAlignVertical: TextAlignVertical.top,
                     style: const TextStyle(color: Colors.white, fontSize: 14),
-                    decoration: const InputDecoration(
-                      hintText: "Bugün neler yaptın, nasıl bir gündü?",
+                    decoration: InputDecoration(
+                      hintText: l10n.journalHint,
                       hintStyle: TextStyle(color: Colors.white38),
                       border: InputBorder.none,
                       isDense: true,
@@ -576,12 +581,10 @@ class _JournalViewState extends State<JournalView> {
                   child: ElevatedButton(
                     onPressed: () async {
                       await _saveCurrentData();
-                      if (mounted) {
+                      if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              "Günlük başarıyla kaydedildi! XP'niz hesaplandı.",
-                            ),
+                          SnackBar(
+                            content: Text(l10n.journalSaved),
                             duration: Duration(seconds: 2),
                           ),
                         );
@@ -595,9 +598,9 @@ class _JournalViewState extends State<JournalView> {
                         vertical: 8,
                       ),
                     ),
-                    child: const Text(
-                      "Kaydet",
-                      style: TextStyle(
+                    child: Text(
+                      l10n.save,
+                      style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 12,
                       ),

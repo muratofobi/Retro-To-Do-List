@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'dart:async';
+import '../l10n/app_localizations.dart';
+import '../l10n/default_content.dart';
 import '../models/task_item.dart';
+import '../widgets/language_options.dart';
 import '../widgets/retro_card.dart';
 import '../services/notification_service.dart';
 import '../utils/level_system.dart';
@@ -9,6 +12,7 @@ import '../utils/level_system.dart';
 class HomeView extends StatefulWidget {
   final List<TaskItem> tasks;
   final String userName;
+  final Future<bool> Function(Locale) onLanguageChanged;
   final String userAvatar;
   final int userXp;
   final Map<String, int> allAvatarXps;
@@ -22,6 +26,7 @@ class HomeView extends StatefulWidget {
     super.key,
     required this.tasks,
     required this.userName,
+    required this.onLanguageChanged,
     required this.userAvatar,
     required this.userXp,
     required this.allAvatarXps,
@@ -99,10 +104,7 @@ class _HomeViewState extends State<HomeView> {
         child: Transform.scale(
           scale: scaleFactor,
           alignment: Alignment.bottomCenter,
-          child: Image.asset(
-            fireAsset,
-            fit: BoxFit.contain,
-          ),
+          child: Image.asset(fireAsset, fit: BoxFit.contain),
         ),
       ),
     );
@@ -110,6 +112,7 @@ class _HomeViewState extends State<HomeView> {
 
   // --- TIKLANABİLİR VE 5 SANİYELİK POPUP AÇAN KAPSÜL ROZET ---
   Widget _buildStreakBadge(int count) {
+    final l10n = AppLocalizations.of(context);
     return GestureDetector(
       onTap: () {
         ScaffoldMessenger.of(context).clearSnackBars();
@@ -129,7 +132,7 @@ class _HomeViewState extends State<HomeView> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    "$count gündür rutinlerinizi aksatmıyorsunuz!",
+                    l10n.streak(count),
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 13,
@@ -187,7 +190,10 @@ class _HomeViewState extends State<HomeView> {
     setState(() => _isRunning = true);
 
     if (_isSoundEnabled) {
-      NotificationService().scheduleTimerNotification(_remainingSeconds);
+      NotificationService().scheduleTimerNotification(
+        _remainingSeconds,
+        AppLocalizations.of(context),
+      );
     }
 
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -270,10 +276,12 @@ class _HomeViewState extends State<HomeView> {
       text: widget.userName,
     );
     String tempAvatar = widget.userAvatar;
+    bool savingLanguage = false;
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: const Color(0xFF282A45),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -282,27 +290,33 @@ class _HomeViewState extends State<HomeView> {
       builder: (context) {
         return StatefulBuilder(
           builder: (BuildContext context, StateSetter setModalState) {
+            final l10n = AppLocalizations.of(context);
             return Padding(
               padding: EdgeInsets.only(
-                bottom: MediaQuery.of(context).viewInsets.bottom,
+                bottom:
+                    MediaQuery.viewInsetsOf(context).bottom +
+                    MediaQuery.paddingOf(context).bottom,
                 left: 20,
                 right: 20,
                 top: 20,
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: ListView(
+                primary: false,
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
                 children: [
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        "⚙️ Ayarlar",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          fontFamily: 'Courier',
+                      Flexible(
+                        child: Text(
+                          '⚙️ ${l10n.settings}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            fontFamily: 'Courier',
+                          ),
                         ),
                       ),
                       IconButton(
@@ -313,17 +327,47 @@ class _HomeViewState extends State<HomeView> {
                   ),
                   const Divider(color: Color(0xFF535882), thickness: 1),
                   const SizedBox(height: 10),
-                  const Text(
-                    "Kullanıcı Adını Değiştir",
-                    style: TextStyle(color: Colors.white70, fontSize: 14),
+                  Text(
+                    l10n.language,
+                    style: const TextStyle(color: Colors.white70, fontSize: 14),
+                  ),
+                  const SizedBox(height: 8),
+                  LanguageOptions(
+                    selected: Localizations.localeOf(context),
+                    onSelected: savingLanguage
+                        ? null
+                        : (locale) async {
+                            if (locale.languageCode ==
+                                Localizations.localeOf(context).languageCode) {
+                              return;
+                            }
+                            setModalState(() => savingLanguage = true);
+                            final saved = await widget.onLanguageChanged(
+                              locale,
+                            );
+                            if (!context.mounted) return;
+                            setModalState(() => savingLanguage = false);
+                            if (!saved) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(l10n.languageSaveError)),
+                              );
+                            }
+                          },
+                  ),
+                  const SizedBox(height: 10),
+                  const SizedBox(height: 10),
+                  Text(
+                    l10n.changeName,
+                    textAlign: TextAlign.start,
+                    style: const TextStyle(color: Colors.white70, fontSize: 14),
                   ),
                   const SizedBox(height: 8),
                   TextField(
                     controller: nameEditController,
                     maxLength: 16,
                     style: const TextStyle(color: Colors.white, fontSize: 16),
-                    decoration: const InputDecoration(
-                      hintText: "Yeni adını gir...",
+                    decoration: InputDecoration(
+                      hintText: l10n.newNameHint,
                       hintStyle: TextStyle(color: Colors.white38),
                       counterText: "",
                       enabledBorder: UnderlineInputBorder(
@@ -335,9 +379,10 @@ class _HomeViewState extends State<HomeView> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  const Text(
-                    "Karakterini Seç",
-                    style: TextStyle(color: Colors.white70, fontSize: 14),
+                  Text(
+                    l10n.chooseAvatar,
+                    textAlign: TextAlign.start,
+                    style: const TextStyle(color: Colors.white70, fontSize: 14),
                   ),
                   const SizedBox(height: 8),
                   SizedBox(
@@ -406,7 +451,9 @@ class _HomeViewState extends State<HomeView> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                "$charLevel lvl",
+                                l10n.levelShort(charLevel),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   color: isSelected
                                       ? const Color(0xFFE5A96A)
@@ -439,9 +486,9 @@ class _HomeViewState extends State<HomeView> {
                         }
                         Navigator.pop(context);
                       },
-                      child: const Text(
-                        "Karakteri Yükle",
-                        style: TextStyle(
+                      child: Text(
+                        l10n.applyAvatar,
+                        style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),
@@ -449,10 +496,10 @@ class _HomeViewState extends State<HomeView> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    "Dikkatinize! Tüm verileriniz yalnızca bu cihazda (yerel olarak) saklanır. Uygulamayı silmeniz durumunda tüm kayıtlarınız kalıcı olarak silinebilir.",
+                  Text(
+                    l10n.storageNotice,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: Colors.white38,
                       fontSize: 10,
                       fontStyle: FontStyle.italic,
@@ -478,28 +525,31 @@ class _HomeViewState extends State<HomeView> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (context) {
+        final l10n = AppLocalizations.of(context);
         return SizedBox(
           height: 300,
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16.0,
                   vertical: 12.0,
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     TextButton(
                       onPressed: () => Navigator.pop(context),
-                      child: const Text(
-                        "İptal",
-                        style: TextStyle(color: Colors.white54),
+                      child: Text(
+                        l10n.cancel,
+                        style: const TextStyle(color: Colors.white54),
                       ),
                     ),
-                    const Text(
-                      "Süreyi Belirle",
-                      style: TextStyle(
+                    Text(
+                      l10n.setDuration,
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -517,9 +567,9 @@ class _HomeViewState extends State<HomeView> {
                         NotificationService().cancelNotification();
                         Navigator.pop(context);
                       },
-                      child: const Text(
-                        "Ayarla",
-                        style: TextStyle(
+                      child: Text(
+                        l10n.applyDuration,
+                        style: const TextStyle(
                           color: Color(0xFFE5A96A),
                           fontWeight: FontWeight.bold,
                         ),
@@ -567,6 +617,7 @@ class _HomeViewState extends State<HomeView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     int completedTasks = widget.tasks.where((t) => t.isCompleted).length;
 
     int hours = _remainingSeconds ~/ 3600;
@@ -608,7 +659,7 @@ class _HomeViewState extends State<HomeView> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            "Selam, ${widget.userName}!",
+                            l10n.greeting(widget.userName),
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 15,
@@ -626,7 +677,7 @@ class _HomeViewState extends State<HomeView> {
                               ),
                               const SizedBox(width: 3),
                               Text(
-                                "Seviye $currentLevel",
+                                l10n.level(currentLevel),
                                 style: const TextStyle(
                                   color: Colors.white70,
                                   fontSize: 11,
@@ -721,10 +772,10 @@ class _HomeViewState extends State<HomeView> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Flexible(
+                    Flexible(
                       child: Text(
-                        "Zamanlayıcı",
-                        style: TextStyle(
+                        l10n.timer,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -734,7 +785,7 @@ class _HomeViewState extends State<HomeView> {
                     IconButton(
                       icon: const Icon(Icons.timer, color: Color(0xFFE5A96A)),
                       onPressed: _isRunning ? null : _showSetTimerDialog,
-                      tooltip: "Süreyi Ayarla",
+                      tooltip: l10n.setTimerTooltip,
                     ),
                   ],
                 ),
@@ -785,9 +836,9 @@ class _HomeViewState extends State<HomeView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  "Görevler Ön İzlenim",
-                  style: TextStyle(
+                Text(
+                  l10n.previewTasks,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
@@ -795,7 +846,7 @@ class _HomeViewState extends State<HomeView> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  "$completedTasks / ${widget.tasks.length} Görev Tamamlandı",
+                  l10n.taskProgress(completedTasks, widget.tasks.length),
                   style: const TextStyle(color: Colors.white70, fontSize: 12),
                 ),
                 const Divider(color: Color(0xFF535882), thickness: 2),
@@ -821,7 +872,7 @@ class _HomeViewState extends State<HomeView> {
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  task.title,
+                                  localizedTaskTitle(task, l10n),
                                   style: TextStyle(
                                     color: task.isCompleted
                                         ? Colors.lightGreen
@@ -841,10 +892,10 @@ class _HomeViewState extends State<HomeView> {
             ),
           ),
           const SizedBox(height: 10),
-          const Text(
-            "Daha fazla XP kazanımı için Görevlerini tamamladığından emin ol...",
+          Text(
+            l10n.xpHint,
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: const TextStyle(
               color: Color.fromARGB(206, 255, 255, 255),
               fontSize: 11,
               fontStyle: FontStyle.italic,

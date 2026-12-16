@@ -3,12 +3,14 @@ class TaskItem {
   String title;
   DateTime date;
   bool isCompleted;
+  bool hasCustomTitle;
 
   TaskItem({
     required this.id,
     required this.title,
     required this.date,
     this.isCompleted = false,
+    this.hasCustomTitle = false,
   });
 
   // YENİ: Hafızaya yazmak için veriyi JSON (metin) formatına dönüştürür
@@ -17,6 +19,7 @@ class TaskItem {
     'title': title,
     'date': date.toIso8601String(),
     'isCompleted': isCompleted,
+    if (hasCustomTitle) 'hasCustomTitle': true,
   };
 
   // YENİ: Hafızadan okurken metni tekrar TaskItem objesine dönüştürür
@@ -25,5 +28,6 @@ class TaskItem {
     title: json['title'],
     date: DateTime.parse(json['date']),
     isCompleted: json['isCompleted'],
+    hasCustomTitle: json['hasCustomTitle'] == true,
   );
 }

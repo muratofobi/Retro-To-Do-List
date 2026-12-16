@@ -9,6 +9,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.2
   cupertino_icons: ^1.0.8
   flutter_local_notifications: ^17.2.1
   timezone: 0.9.3
@@ -28,6 +31,7 @@ flutter_icons:
   image_path: "img/logo.png" # Kendi logonun tam yolunu buraya yaz
 
 flutter:
+  generate: true
   uses-material-design: true
   assets:
     - img/

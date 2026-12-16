@@ -1,0 +1,135 @@
+{
+  "@@locale": "en",
+  "appTitle": "Retro To-Do List",
+  "loading": "Loading the retro system...",
+  "startupError": "SOMETHING WENT WRONG:\n\n{error}",
+  "@startupError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseLanguage": "Choose your language",
+  "language": "Language",
+  "continueLabel": "Continue",
+  "languageSaveError": "Could not save your language. Try again.",
+  "newBeginning": "A New Beginning",
+  "nameQuestion": "What should we call you?",
+  "nameLimit": "up to 16 characters",
+  "chooseAvatar": "Choose Your Character",
+  "avatarCanChange": "(you can change it later)",
+  "getStarted": "Let’s Begin",
+  "traveler": "Traveler",
+  "storageNotice": "Your data is stored only on this device. Deleting the app may permanently erase all your records.",
+  "home": "Home",
+  "tasks": "Tasks",
+  "journal": "Journal",
+  "rateGooglePlay": "Rate us on Google Play",
+  "focusTask": "Focus using our timer",
+  "levelAvatarTask": "Level up your avatars",
+  "stayPositiveTask": "Stay positive and tell your loved ones you love them :)",
+  "streak": "{count, plural, one{You’ve kept up your routines for a day!} other{You’ve kept up your routines for {count} days!}}",
+  "@streak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settings": "Settings",
+  "changeName": "Change Your Name",
+  "newNameHint": "Enter your new name...",
+  "levelShort": "Lvl {level}",
+  "@levelShort": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "applyAvatar": "Apply Character",
+  "cancel": "Cancel",
+  "setDuration": "Set Duration",
+  "applyDuration": "Set",
+  "greeting": "Hi, {name}!",
+  "@greeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "level": "Level {level}",
+  "@level": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "timer": "Timer",
+  "setTimerTooltip": "Set Timer Duration",
+  "previewTasks": "Task Preview",
+  "taskProgress": "{completed} / {total} Tasks Completed",
+  "@taskProgress": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "xpHint": "Complete your tasks to earn more XP...",
+  "addTask": "Add a Task",
+  "editTask": "Edit Task",
+  "taskTitle": "Task Title",
+  "taskDate": "Date: {date}",
+  "@taskDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "selectDate": "Select Date",
+  "create": "Create",
+  "save": "Save",
+  "allTasks": "All Tasks",
+  "noTasks": "You haven’t added any tasks yet.",
+  "completedTasks": "Completed ({count})",
+  "@completedTasks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalHabit": "I worked toward my goals",
+  "nutritionHabit": "I followed my nutrition plan",
+  "waterHabit": "I drank 2+ liters of water",
+  "journalHabit": "I wrote in my journal",
+  "exerciseHabit": "I exercised",
+  "addHabit": "Add a Routine",
+  "habitHint": "E.g. Read a book",
+  "add": "Add",
+  "backToToday": "Back to Today",
+  "moodQuestion": "How Do You Feel Today?",
+  "happy": "Happy",
+  "focused": "Focused",
+  "energetic": "Energetic",
+  "calm": "Calm",
+  "tired": "Tired",
+  "sad": "Sad",
+  "dailyHabits": "Daily Routines",
+  "journalNotes": "Journal Notes & Thoughts",
+  "journalHint": "What did you do today? How did it go?",
+  "journalSaved": "Journal saved! Your XP has been calculated.",
+  "focusChannel": "Focus Notifications",
+  "focusChannelDescription": "Notifications when the focus timer ends",
+  "timeUp": "Time’s Up!",
+  "focusComplete": "You completed your focus session.",
+  "rateAppStore": "Rate us on the App Store"
+}

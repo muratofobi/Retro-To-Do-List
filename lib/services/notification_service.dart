@@ -3,6 +3,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../l10n/app_localizations.dart';
+
 class NotificationService {
   // Singleton pattern (Uygulama boyunca tek bir instance çalışsın)
   static final NotificationService _instance = NotificationService._internal();
@@ -65,12 +67,15 @@ class NotificationService {
   }
 
   // Timer bittiğinde çalacak alarmı kurma
-  Future<void> scheduleTimerNotification(int durationInSeconds) async {
-    const AndroidNotificationDetails
+  Future<void> scheduleTimerNotification(
+    int durationInSeconds,
+    AppLocalizations l10n,
+  ) async {
+    final AndroidNotificationDetails
     androidNotificationDetails = AndroidNotificationDetails(
       'focus_timer_safe_channel_v2', // Kanalı v2 yaptık (eski sessiz önbelleği ezmek için)
-      'Odaklanma Bildirimleri',
-      channelDescription: 'Timer süresi bittiğinde gelen bildirim',
+      l10n.focusChannel,
+      channelDescription: l10n.focusChannelDescription,
       importance: Importance.max,
       priority: Priority.high,
       playSound: true,
@@ -85,7 +90,7 @@ class NotificationService {
           presentSound: true,
         );
 
-    const NotificationDetails notificationDetails = NotificationDetails(
+    final NotificationDetails notificationDetails = NotificationDetails(
       android: androidNotificationDetails,
       iOS: iosNotificationDetails, // iOS ayarları eklendi
     );
@@ -94,8 +99,8 @@ class NotificationService {
     await _runTimerNotificationOperation(
       () => flutterLocalNotificationsPlugin.zonedSchedule(
         0, // Bildirim ID'si
-        'Süre Doldu!',
-        'Odaklanma seansın başarıyla tamamlandı.',
+        l10n.timeUp,
+        l10n.focusComplete,
         tz.TZDateTime.now(tz.local).add(Duration(seconds: durationInSeconds)),
         notificationDetails,
         // DÜZELTME 2: inexact yerine exact moduna geri döndük (saniye saniyesine çalması için).

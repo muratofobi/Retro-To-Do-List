@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
+import '../l10n/app_localizations.dart';
+import '../l10n/default_content.dart';
 import '../models/task_item.dart';
 import '../utils/level_system.dart';
 import '../utils/streak_system.dart';
@@ -10,12 +12,14 @@ import 'journal_view.dart';
 
 class MainWrapper extends StatefulWidget {
   final String userName;
+  final Future<bool> Function(Locale) onLanguageChanged;
   final String userAvatar;
   final Map<String, int> allAvatarXps;
 
   const MainWrapper({
     super.key,
     required this.userName,
+    required this.onLanguageChanged,
     required this.userAvatar,
     required this.allAvatarXps,
   });
@@ -38,26 +42,8 @@ class _MainWrapperState extends State<MainWrapper> {
   late PageController _pageController;
 
   List<TaskItem> globalTasks = [
-    TaskItem(
-      id: '1',
-      title: "Bizi Google Play'de değerlendir",
-      date: DateTime.now(),
-    ),
-    TaskItem(
-      id: '2',
-      title: "Zamanlayıcımızı kullanarak odaklan",
-      date: DateTime.now(),
-    ),
-    TaskItem(
-      id: '3',
-      title: "Avatarlarının seviyesini yükselt",
-      date: DateTime.now(),
-    ),
-    TaskItem(
-      id: '4',
-      title: "Pozitif kal ve sevdiklerine onları sevdiğini söyle :)",
-      date: DateTime.now(),
-    ),
+    for (final entry in defaultTaskTitles.entries)
+      TaskItem(id: entry.key, title: entry.value, date: DateTime.now()),
   ];
 
   @override
@@ -175,9 +161,11 @@ class _MainWrapperState extends State<MainWrapper> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final List<Widget> pages = [
       HomeView(
         tasks: globalTasks,
+        onLanguageChanged: widget.onLanguageChanged,
         userName: _currentUserName,
         userAvatar: _currentUserAvatar,
         userXp: _currentUserXp,
@@ -246,13 +234,19 @@ class _MainWrapperState extends State<MainWrapper> {
               curve: Curves.easeInOut,
             );
           },
-          items: const [
-            BottomNavigationBarItem(icon: Icon(Icons.home_filled), label: 'Ev'),
+          items: [
             BottomNavigationBarItem(
-              icon: Icon(Icons.receipt_long),
-              label: 'Görevler',
+              icon: const Icon(Icons.home_filled),
+              label: l10n.home,
             ),
-            BottomNavigationBarItem(icon: Icon(Icons.book), label: 'Günlük'),
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.receipt_long),
+              label: l10n.tasks,
+            ),
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.book),
+              label: l10n.journal,
+            ),
           ],
         ),
       ),
