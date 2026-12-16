@@ -33,7 +33,7 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 60
     integrations:
-      app_store_connect: codemagic_app_store_connect
+      app_store_connect: codemagic
     environment:
       flutter: '3.44.9'
       xcode: '26.3'
