@@ -21,7 +21,10 @@ const defaultHabitTitles = {
 };
 
 String localizedTaskTitle(TaskItem task, AppLocalizations l10n) {
-  if (task.hasCustomTitle || defaultTaskTitles[task.id] != task.title) {
+  final isPreviousIosDefault = task.id == '1' &&
+      task.title == "Bizi App Store'da Değerlendir";
+  if (task.hasCustomTitle ||
+      (defaultTaskTitles[task.id] != task.title && !isPreviousIosDefault)) {
     return task.title;
   }
   return switch (task.id) {

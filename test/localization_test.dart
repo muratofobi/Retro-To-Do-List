@@ -287,7 +287,7 @@ void main() {
       expect(
         localizedTaskTitle(task, tr),
         ios
-            ? 'Bizi App Store’da değerlendir'
+            ? "Bizi App Store'da Değerlendir"
             : "Bizi Google Play'de değerlendir",
       );
       expect(

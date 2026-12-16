@@ -44,6 +44,7 @@ class _MainWrapperState extends State<MainWrapper> {
   List<TaskItem> globalTasks = [
     for (final entry in defaultTaskTitles.entries)
       TaskItem(id: entry.key, title: entry.value, date: DateTime.now()),
+
   ];
 
   @override
@@ -90,14 +91,12 @@ class _MainWrapperState extends State<MainWrapper> {
     final prefs = await SharedPreferences.getInstance();
     final String? tasksJson = prefs.getString('global_tasks');
 
-    if (tasksJson != null) {
-      final List<dynamic> decodedTasks = json.decode(tasksJson);
-      setState(() {
-        globalTasks = decodedTasks
-            .map((item) => TaskItem.fromJson(item))
-            .toList();
-      });
-    }
+    if (tasksJson == null || !mounted) return;
+
+    final List<dynamic> decodedTasks = json.decode(tasksJson);
+    final tasks = decodedTasks.map((item) => TaskItem.fromJson(item)).toList();
+
+    setState(() => globalTasks = tasks);
   }
 
   Future<void> _saveTasks() async {
