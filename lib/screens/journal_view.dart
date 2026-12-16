@@ -88,6 +88,7 @@ class _JournalViewState extends State<JournalView> {
 
     final mood = _selectedMood;
     _dailyDatabase[key] = {
+      // ignore: use_null_aware_elements
       if (mood != null) 'mood': mood,
       'journal': _journalController.text,
       'habitStatus': Map<String, bool>.from(_currentHabitStatus),
