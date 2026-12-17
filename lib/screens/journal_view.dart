@@ -564,6 +564,7 @@ class _JournalViewState extends State<JournalView> {
                   ),
                   child: TextField(
                     controller: _journalController,
+                    onTapOutside: (_) => FocusScope.of(context).unfocus(),
                     maxLines: null,
                     expands: true,
                     keyboardType: TextInputType.multiline,
@@ -582,6 +583,7 @@ class _JournalViewState extends State<JournalView> {
                   alignment: Alignment.centerRight,
                   child: ElevatedButton(
                     onPressed: () async {
+                      FocusScope.of(context).unfocus();
                       await _saveCurrentData();
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
