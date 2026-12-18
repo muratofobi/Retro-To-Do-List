@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../utils/focus_countdown.dart';
 import 'package:flutter/cupertino.dart';
 import 'dart:async';
 import '../l10n/app_localizations.dart';
@@ -41,14 +43,19 @@ class HomeView extends StatefulWidget {
   State<HomeView> createState() => _HomeViewState();
 }
 
-class _HomeViewState extends State<HomeView> {
+class _HomeViewState extends State<HomeView>
+    with AutomaticKeepAliveClientMixin<HomeView>, WidgetsBindingObserver {
+  @override
+  bool get wantKeepAlive => true;
+
   late Timer _realTimeTimer;
   String _currentTime = "";
 
   Timer? _countdownTimer;
   int _timerDurationInSeconds = 10 * 60;
-  int _remainingSeconds = 10 * 60;
-  bool _isRunning = false;
+  late final _focus = FocusCountdown(Duration(seconds: _timerDurationInSeconds));
+  int get _remainingSeconds => _focus.seconds;
+  bool get _isRunning => _focus.running;
   final bool _isSoundEnabled = true;
 
   OverlayEntry? _zoomOverlay;
@@ -56,6 +63,7 @@ class _HomeViewState extends State<HomeView> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _updateTime();
 
     _realTimeTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -183,45 +191,70 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      _updateTime();
+      _refreshTimer();
+    }
+  }
+
   void _startTimer() {
-    if (_remainingSeconds <= 0) return;
-
-    if (_countdownTimer != null) _countdownTimer!.cancel();
-    setState(() => _isRunning = true);
-
+    if (_isRunning || _remainingSeconds <= 0) return;
+    setState(() => _focus.start(DateTime.now()));
     if (_isSoundEnabled) {
       NotificationService().scheduleTimerNotification(
         _remainingSeconds,
         AppLocalizations.of(context),
       );
     }
+    _countdownTimer = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => _refreshTimer(),
+    );
+  }
 
-    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_remainingSeconds > 0) {
-        setState(() => _remainingSeconds--);
-      } else {
-        timer.cancel();
-        setState(() => _isRunning = false);
-
-        int gainedXp = LevelSystem.calculateTimerXp(_timerDurationInSeconds);
-        widget.onUserXpGained(gainedXp);
-      }
-    });
+  void _refreshTimer({bool pause = false}) {
+    if (!_isRunning) return;
+    final now = DateTime.now();
+    final completed = pause ? _focus.pause(now) : _focus.refresh(now);
+    if (!_isRunning) _countdownTimer?.cancel();
+    setState(() {});
+    if (completed) {
+      widget.onUserXpGained(LevelSystem.calculateTimerXp(_timerDurationInSeconds));
+    }
   }
 
   void _pauseTimer() {
-    _countdownTimer?.cancel();
-    setState(() => _isRunning = false);
+    _refreshTimer(pause: true);
     NotificationService().cancelNotification();
   }
 
   void _resetTimer() {
     _countdownTimer?.cancel();
-    setState(() {
-      _isRunning = false;
-      _remainingSeconds = _timerDurationInSeconds;
-    });
+    setState(() => _focus.reset(Duration(seconds: _timerDurationInSeconds)));
     NotificationService().cancelNotification();
+  }
+
+  Future<void> _openPrivacyPolicy(BuildContext context) async {
+    const url = 'https://sites.google.com/view/retrotodo-privacy/ana-sayfa';
+    const channel = MethodChannel('retro_todo/privacy');
+    try {
+      if (await channel.invokeMethod<bool>('openPolicy', url) == true) return;
+    } on PlatformException {
+      // Fall back to a selectable link if the browser is unavailable.
+    } on MissingPluginException {
+      // Other platforms can still copy the address.
+    }
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(AppLocalizations.of(context).privacyPolicy),
+        content: const SelectableText(url),
+        actions: [const CloseButton()],
+      ),
+    );
   }
 
   void _showAvatarZoom(BuildContext context, String iconName) {
@@ -354,7 +387,15 @@ class _HomeViewState extends State<HomeView> {
                             }
                           },
                   ),
-                  const SizedBox(height: 10),
+                  TextButton.icon(
+                    onPressed: () => _openPrivacyPolicy(context),
+                    style: TextButton.styleFrom(
+                      foregroundColor: const Color(0xFFE5A96A),
+                      alignment: Alignment.centerLeft,
+                    ),
+                    icon: const Icon(Icons.open_in_new, size: 18),
+                    label: Text(l10n.privacyPolicy),
+                  ),
                   const SizedBox(height: 10),
                   Text(
                     l10n.changeName,
@@ -558,13 +599,8 @@ class _HomeViewState extends State<HomeView> {
                     ),
                     TextButton(
                       onPressed: () {
-                        setState(() {
-                          _timerDurationInSeconds = tempSeconds;
-                          _remainingSeconds = _timerDurationInSeconds;
-                          _isRunning = false;
-                          _countdownTimer?.cancel();
-                        });
-                        NotificationService().cancelNotification();
+                        _timerDurationInSeconds = tempSeconds;
+                        _resetTimer();
                         Navigator.pop(context);
                       },
                       child: Text(
@@ -610,6 +646,7 @@ class _HomeViewState extends State<HomeView> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _realTimeTimer.cancel();
     _countdownTimer?.cancel();
     super.dispose();
@@ -617,6 +654,7 @@ class _HomeViewState extends State<HomeView> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final l10n = AppLocalizations.of(context);
     int completedTasks = widget.tasks.where((t) => t.isCompleted).length;
 
