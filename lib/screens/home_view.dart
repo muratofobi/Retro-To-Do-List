@@ -8,6 +8,7 @@ import '../l10n/default_content.dart';
 import '../models/task_item.dart';
 import '../widgets/language_options.dart';
 import '../widgets/retro_card.dart';
+import '../widgets/app_icon_picker.dart';
 import '../services/notification_service.dart';
 import '../utils/level_system.dart';
 
@@ -396,6 +397,7 @@ class _HomeViewState extends State<HomeView>
                     icon: const Icon(Icons.open_in_new, size: 18),
                     label: Text(l10n.privacyPolicy),
                   ),
+                  const AppIconPicker(),
                   const SizedBox(height: 10),
                   Text(
                     l10n.changeName,
