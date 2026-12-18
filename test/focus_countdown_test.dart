@@ -36,4 +36,25 @@ void main() {
     expect(timer.pause(after(18000)), isTrue);
     expect(timer.refresh(after(19000)), isFalse);
   });
+
+  test('starting twice cannot extend a session or complete it twice', () {
+    final timer = FocusCountdown(const Duration(minutes: 1))..start(start);
+    timer.start(after(30000));
+    expect(timer.refresh(after(59999)), isFalse);
+    expect(timer.refresh(after(60000)), isTrue);
+    timer.start(after(61000));
+    expect(timer.refresh(after(120000)), isFalse);
+    expect(timer.running, isFalse);
+  });
+
+  test('pause at expiry completes once and reset allows a new session', () {
+    final timer = FocusCountdown(const Duration(minutes: 1))..start(start);
+    expect(timer.pause(after(60000)), isTrue);
+    expect(timer.pause(after(61000)), isFalse);
+    timer.reset(const Duration(minutes: 1));
+    timer.start(after(61000));
+    expect(timer.refresh(after(120999)), isFalse);
+    expect(timer.refresh(after(121000)), isTrue);
+    expect(timer.refresh(after(122000)), isFalse);
+  });
 }

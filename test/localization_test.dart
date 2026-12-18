@@ -169,7 +169,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text(l10n.language), findsOneWidget);
         expect(tester.takeException(), isNull);
-        await tester.tap(find.byIcon(Icons.close));
+        // Dismiss the sheet even when its header is scrolled above the keyboard.
+        await tester.binding.handlePopRoute();
         tester.view.resetViewInsets();
         await tester.pumpAndSettle();
         await _tapNav(tester, l10n.tasks);

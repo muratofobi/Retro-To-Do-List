@@ -12,7 +12,7 @@ class RetroOnboarding extends StatelessWidget {
         children: [
           Positioned.fill(
             child: Image.asset(
-              'img/background.png',
+              'img/background.webp',
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) =>
                   Container(color: const Color(0xFF141526)),
