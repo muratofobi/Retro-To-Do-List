@@ -93,7 +93,9 @@ void main() {
                   'Logo7',
                   'Logo8',
                   'Logo9',
-                  'Classic',
+                  'Logo10',
+                  'Logo11',
+                  'Logo12',
                 ])
                   precacheImage(AssetImage('img/app_icons/$name.png'), context),
                 for (var n = 1; n <= 48; n++)
@@ -142,7 +144,7 @@ void main() {
           final delegate =
               tester.widget<GridView>(grid).gridDelegate
                   as SliverGridDelegateWithFixedCrossAxisCount;
-          expect(delegate.crossAxisCount, 5);
+          expect(delegate.crossAxisCount, 4);
           expect(tester.getSize(grid).width, lessThanOrEqualTo(400));
           final positions = [
             for (final name in [
@@ -155,13 +157,21 @@ void main() {
               'Logo7',
               'Logo8',
               'Logo9',
-              'Classic',
+              'Logo10',
+              'Logo11',
+              'Logo12',
             ])
               tester.getTopLeft(find.byKey(ValueKey('app-icon-$name'))),
           ];
-          expect(positions.take(5).map((p) => p.dy).toSet(), hasLength(1));
-          expect(positions.skip(5).map((p) => p.dy).toSet(), hasLength(1));
-          expect(positions[5].dy, greaterThan(positions[0].dy));
+          expect(positions, hasLength(12));
+          for (var row = 0; row < 3; row++) {
+            expect(
+              positions.skip(row * 4).take(4).map((p) => p.dy).toSet(),
+              hasLength(1),
+            );
+          }
+          expect(positions[4].dy, greaterThan(positions[0].dy));
+          expect(positions[8].dy, greaterThan(positions[4].dy));
           final thumb = find.descendant(
             of: find.byKey(const ValueKey('app-icon-Logo1')),
             matching: find.byType(Image),

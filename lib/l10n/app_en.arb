@@ -12,7 +12,6 @@
   },
   "chooseLanguage": "Choose your language",
   "appIcon": "App Icon",
-  "classicAppIcon": "Classic",
   "defaultAppIcon": "Default",
   "appIconChangeError": "Could not change the app icon. Try again.",
   "privacyPolicy": "Privacy Policy",

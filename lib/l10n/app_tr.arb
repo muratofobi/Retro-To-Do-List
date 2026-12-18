@@ -5,7 +5,6 @@
   "startupError": "BİR HATA OLUŞTU:\n\n{error}",
   "chooseLanguage": "Dil Seçimi",
   "appIcon": "Uygulama İkonu",
-  "classicAppIcon": "Klasik",
   "defaultAppIcon": "Varsayılan",
   "appIconChangeError": "Uygulama ikonu değiştirilemedi. Tekrar dene.",
   "privacyPolicy": "Gizlilik Politikası",
