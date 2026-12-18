@@ -38,13 +38,21 @@ import UserNotifications
     )
     icons.setMethodCallHandler { call, result in
       let app = UIApplication.shared
+      let allowed = (1...12).map { "Logo\($0)" }
       let state = { () -> [String: Any] in
         ["supported": app.supportsAlternateIcons, "name": app.alternateIconName ?? "Logo1"]
       }
-      if call.method == "getState" {
-        result(state())
-      } else if call.method == "setIcon" {
-        let allowed = ["Logo1", "Logo2", "Logo3", "Logo4", "Logo5", "Logo6", "Logo7", "Logo8", "Logo9", "Classic"]
+      let alternate: String?
+      switch call.method {
+      case "getState":
+        guard app.supportsAlternateIcons, let current = app.alternateIconName,
+              !allowed.contains(current) else {
+          result(state())
+          return
+        }
+        // Recover retired system selections without retaining retired assets.
+        alternate = nil
+      case "setIcon":
         guard let name = call.arguments as? String, allowed.contains(name) else {
           result(FlutterError(code: "invalid_icon", message: "Unknown icon", details: nil))
           return
@@ -53,22 +61,23 @@ import UserNotifications
           result(FlutterError(code: "unsupported", message: "Alternate icons unavailable", details: nil))
           return
         }
-        let alternate = name == "Logo1" ? nil : name
-        if app.alternateIconName == alternate {
-          result(state())
-          return
-        }
-        app.setAlternateIconName(alternate) { error in
-          DispatchQueue.main.async {
-            if let error = error {
-              result(FlutterError(code: "icon_change_failed", message: error.localizedDescription, details: nil))
-            } else {
-              result(state())
-            }
+        alternate = name == "Logo1" ? nil : name
+      default:
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      if app.alternateIconName == alternate {
+        result(state())
+        return
+      }
+      app.setAlternateIconName(alternate) { error in
+        DispatchQueue.main.async {
+          if let error = error {
+            result(FlutterError(code: "icon_change_failed", message: error.localizedDescription, details: nil))
+          } else {
+            result(state())
           }
         }
-      } else {
-        result(FlutterMethodNotImplemented)
       }
     }
   }

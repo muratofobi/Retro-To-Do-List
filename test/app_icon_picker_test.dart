@@ -66,7 +66,9 @@ void main() {
         'Logo7',
         'Logo8',
         'Logo9',
-        'Classic',
+        'Logo10',
+        'Logo11',
+        'Logo12',
       ]) {
         expect(icon(name), findsOneWidget);
       }
@@ -94,13 +96,13 @@ void main() {
             .isSelected,
         Tristate.isTrue,
       );
-      selected = 'Classic';
+      selected = 'Logo12';
       binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpAndSettle();
       expect(
         tester
-            .getSemantics(icon('Classic'))
+            .getSemantics(icon('Logo12'))
             .getSemanticsData()
             .flagsCollection
             .isSelected,

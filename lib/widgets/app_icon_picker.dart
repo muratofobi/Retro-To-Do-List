@@ -27,7 +27,9 @@ class _AppIconPickerState extends State<AppIconPicker>
     'Logo7',
     'Logo8',
     'Logo9',
-    'Classic',
+    'Logo10',
+    'Logo11',
+    'Logo12',
   ];
   bool get _isIOS => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
   String? _selected;
@@ -99,7 +101,6 @@ class _AppIconPickerState extends State<AppIconPicker>
   }
 
   String _label(String name, AppLocalizations l10n) => switch (name) {
-    'Classic' => l10n.classicAppIcon,
     'Logo1' => 'Logo1 · ${l10n.defaultAppIcon}',
     _ => name,
   };
@@ -174,7 +175,7 @@ class _AppIconPickerState extends State<AppIconPicker>
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 400),
             child: GridView.count(
-              crossAxisCount: 5,
+              crossAxisCount: 4,
               mainAxisSpacing: 6,
               crossAxisSpacing: 6,
               mainAxisExtent:
