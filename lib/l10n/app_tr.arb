@@ -4,6 +4,7 @@
   "loading": "Retro Sistem Yükleniyor...",
   "startupError": "BİR HATA OLUŞTU:\n\n{error}",
   "chooseLanguage": "Dil Seçimi",
+  "privacyPolicy": "Gizlilik Politikası",
   "language": "Dil",
   "continueLabel": "Devam Et",
   "languageSaveError": "Dil tercihi kaydedilemedi. Tekrar dene.",

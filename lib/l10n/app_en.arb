@@ -11,6 +11,7 @@
     }
   },
   "chooseLanguage": "Choose your language",
+  "privacyPolicy": "Privacy Policy",
   "language": "Language",
   "continueLabel": "Continue",
   "languageSaveError": "Could not save your language. Try again.",
