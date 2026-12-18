@@ -169,72 +169,86 @@ class _AppIconPickerState extends State<AppIconPicker>
           style: const TextStyle(color: Colors.white70, fontSize: 14),
         ),
         const SizedBox(height: 8),
-        GridView.count(
-          crossAxisCount: 3,
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-          childAspectRatio: 0.78,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          children: [
-            for (final name in _names)
-              Semantics(
-                button: true,
-                selected: _selected == name,
-                label: _label(name, l10n),
-                child: GestureDetector(
-                  key: ValueKey('app-icon-$name'),
-                  onTap: _changing ? null : () => _select(name),
-                  onLongPress: () => _preview(name),
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF141526),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        width: _selected == name ? 2 : 1,
-                        color: _selected == name
-                            ? const Color(0xFFE5A96A)
-                            : const Color(0xFF535882),
-                      ),
-                    ),
-                    child: Column(
-                      children: [
-                        Expanded(
-                          child: Stack(
-                            alignment: Alignment.topRight,
-                            children: [
-                              Center(
-                                child: Image.asset(
-                                  'img/app_icons/$name.png',
-                                  fit: BoxFit.contain,
+        Align(
+          alignment: Alignment.centerLeft,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: GridView.count(
+              crossAxisCount: 5,
+              mainAxisSpacing: 6,
+              crossAxisSpacing: 6,
+              mainAxisExtent:
+                  68 + 40 * MediaQuery.textScalerOf(context).scale(1),
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              children: [
+                for (final name in _names)
+                  Semantics(
+                    button: true,
+                    selected: _selected == name,
+                    label: _label(name, l10n),
+                    child: GestureDetector(
+                      key: ValueKey('app-icon-$name'),
+                      onTap: _changing ? null : () => _select(name),
+                      onLongPress: () => _preview(name),
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF141526),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            width: _selected == name ? 2 : 1,
+                            color: _selected == name
+                                ? const Color(0xFFE5A96A)
+                                : const Color(0xFF535882),
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            Expanded(
+                              child: Stack(
+                                alignment: Alignment.topRight,
+                                children: [
+                                  Center(
+                                    child: Image.asset(
+                                      'img/app_icons/$name.png',
+                                      width: 56,
+                                      height: 56,
+                                      fit: BoxFit.contain,
+                                    ),
+                                  ),
+                                  if (_selected == name)
+                                    const Icon(
+                                      Icons.check_circle,
+                                      color: Color(0xFFE5A96A),
+                                      size: 22,
+                                    ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            SizedBox(
+                              height:
+                                  40 *
+                                  MediaQuery.textScalerOf(context).scale(1),
+                              child: Text(
+                                _label(name, l10n),
+                                maxLines: 3,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 10,
                                 ),
                               ),
-                              if (_selected == name)
-                                const Icon(
-                                  Icons.check_circle,
-                                  color: Color(0xFFE5A96A),
-                                  size: 22,
-                                ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          _label(name, l10n),
-                          maxLines: 2,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 10,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ),
-          ],
+              ],
+            ),
+          ),
         ),
       ],
     );
