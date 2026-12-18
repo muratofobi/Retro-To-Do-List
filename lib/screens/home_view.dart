@@ -397,7 +397,6 @@ class _HomeViewState extends State<HomeView>
                     icon: const Icon(Icons.open_in_new, size: 18),
                     label: Text(l10n.privacyPolicy),
                   ),
-                  const AppIconPicker(),
                   const SizedBox(height: 10),
                   Text(
                     l10n.changeName,
@@ -538,6 +537,7 @@ class _HomeViewState extends State<HomeView>
                       ),
                     ),
                   ),
+                  const AppIconPicker(),
                   const SizedBox(height: 16),
                   Text(
                     l10n.storageNotice,
